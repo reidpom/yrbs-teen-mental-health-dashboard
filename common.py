@@ -15,6 +15,10 @@ RISK_NAMES = {1: "1 · Low risk: no vaping, drinking or marijuana", 2: "2 · Eat
               3: "3 · Inactive, poor diet, no substance use", 4: "4 · Vaping, bullied, exposed to violence",
               5: "5 · Heavy multi-risk: daily vaping, heavy marijuana"}
 WARD_NAMES = {k: f"{k} · Hierarchical group {k}" for k in range(1, 6)}
+# first-try islands (HDBSCAN on UMAP, all questions, 2023); names come from what each island's students share
+ISLAND_NAMES = {0: "Has had sex", 2: "Never had sex, doesn't drive", 3: "Never had sex, drives",
+                1: "Skipped the last questions (doesn't drive)", 4: "Skipped the last questions (drives)"}
+ISLAND_COLORS = {0: "#2A78D6", 2: "#EB6834", 3: "#1BAF7A", 1: "#EDA100", 4: "#E87BA4"}
 SOCIAL_ORDER = ["Does not use", "A few times a month", "About once a week", "A few times a week", "About once a day",
                 "Several times a day", "About once an hour", "More than once an hour"]
 

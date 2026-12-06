@@ -54,13 +54,14 @@ with right:
     elif step == 2:
         st.info("Sleep and bullying add far more to prediction than social media did, yet the social media link barely moves.")
     else:
-        st.warning("With everything known, the link shrinks. Its range now dips close to 1.0 (in the re-checks it crosses 1.0), so it is small and uncertain.")
+        st.warning("With everything known, the link shrinks to about 1.2–1.3×. Its range stays just above 1.0, but the tuned model's penalty pulls odds toward 1.0 and narrows ranges, so call it small, not proven.")
 
 with st.expander("How to read this"):
     st.markdown("""
-- **Odds ratio:** 1.74× means the heaviest users' odds of feeling sad are 1.74 times the odds of students who don't use social media, among students who are otherwise alike on what's in the model.
+- **Odds ratio:** 1.60× means the heaviest users' odds of feeling sad are 1.60 times the odds of students who don't use social media, among students who are otherwise alike on what's in the model.
 - **The range** comes from re-running the model 300 times on resampled schools. A range that includes 1.0 means we cannot rule out chance.
 - **The prediction score** (AUROC) is how well the model ranks a sad student above a not-sad one, from 0.5 (coin flip) to 1.0.
-- The heaviest users are 32% of students; students on about once an hour show a smaller gap (1.35×).
+- The heaviest users are 32% of students; students on about once an hour show a smaller gap (1.24×).
+- All models use the tuned logistic regression (classes balanced, penalty picked by cross-validation on 2023). A stronger penalty pulls odds toward 1.0 and makes ranges narrower.
 """)
 caveat("The odds come from logistic regressions trained on 2023; scores are measured on 2025.")

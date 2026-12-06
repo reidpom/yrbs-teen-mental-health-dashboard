@@ -4,7 +4,7 @@ Q2,What is your sex,0.975,1.0,0.975
 Q64,Sexual identity,0.625,1.0,0.625
 Q25,Electronic bullying,0.55,1.0,0.55
 Q24,Bullying at school,0.475,1.0,0.475
-Q47,Initiation of marijuana use,0.425,0.775,0.425
+Q47,Initiation of marijuana use,0.425,0.75,0.425
 Q35,Electronic vapor product use,0.3,1.0,0.3
 Q20,Sexual violence,0.175,0.55,0.175
 Q41,Initiation of alcohol use,0.175,1.0,0.175
@@ -50,7 +50,7 @@ Q19,Forced sexual intercourse,0.0,0.025,0.0
 Q22,Physical dating violence,0.0,0.0,0.0
 Q23,treated unfairly in school b/c race/ethnicity,0.0,0.825,0.0
 Q33,Current cigarette use,0.0,0.0,0.0
-Q36,Current electronic vapor product use,0.0,0.05,0.0
+Q36,Current electronic vapor product use,0.0,0.025,0.0
 Q37,EVP from store,0.0,0.0,0.0
 Q38,Current smokeless tobacco use,0.0,0.0,0.0
 Q39,Current cigar use,0.0,0.0,0.0

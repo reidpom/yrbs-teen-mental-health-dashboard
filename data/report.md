@@ -166,7 +166,7 @@ RFE and LASSO are two routes to the same answer. Questions that both keep are th
 
 # Early results
 
-A first pass with one basic model (logistic regression, not yet tuned) shows the plan works and gives a preview of the answer: heavy social media use is linked to more sadness, but sleep, bullying and other behaviors predict it far better.
+The staged analysis uses the tuned logistic regression (penalty picked by cross-validation on 2023, classes balanced, the same recipe as the model comparison below). It gives the main answer: heavy social media use is linked to more sadness, but sleep, bullying and other behaviors predict it far better.
 
 **Social media in stages** (trained on 2023, tested on 2025)
 
@@ -175,25 +175,25 @@ A first pass with one basic model (logistic regression, not yet tuned) shows the
 |                              | 2023     | 2025 (test) | more-than-hourly users vs |
 |                              |          |             | non-users                 |
 +:=============================+:=========+:============+:==========================+
-| 1\. Background only (age,    | 0.653    | 0.640       |                           |
+| 1\. Background only (age,    | 0.654    | 0.638       |                           |
 | sex, grade, race)            |          |             |                           |
 +------------------------------+----------+-------------+---------------------------+
-| 2\. Add social media         | 0.662    | 0.650       | 1.74 times (1.36 to 2.29) |
+| 2\. Add social media         | 0.663    | 0.650       | 1.60 times (1.33 to 1.95) |
 +------------------------------+----------+-------------+---------------------------+
-| 3\. Add sleep and bullying   | 0.750    | 0.724       | 1.68 times (1.37 to 2.11) |
+| 3\. Add sleep and bullying   | 0.751    | 0.724       | 1.62 times (1.37 to 1.95) |
 +------------------------------+----------+-------------+---------------------------+
-| 4\. Add everything else      | 0.820    | 0.806       | 1.33 times (1.14 to 1.62) |
+| 4\. Add everything else      | 0.827    | 0.811       | 1.27 times (1.15 to 1.44) |
 +------------------------------+----------+-------------+---------------------------+
 
 Scores are AUROC: 0.5 is a coin flip, 1.0 is perfect. The 2023 score uses cross-validation. Ranges in brackets are 95% margins of error: a range that stays above 1.0 means the link is unlikely to be chance.
 
 **How to read this**
 
-- Social media barely improves prediction (0.640 to 0.650). Sleep and bullying improve it a lot (to 0.724).
-- The social media link shrinks as other behaviors are added, from 1.74 times the odds to 1.33 times. It gets smaller but does not vanish in this analysis: the full-model range (1.14 to 1.62) stays above 1.0. The robustness checks further down show that this last step is borderline, so the full-model link should be described as small and uncertain.
-- The odds compare students on social media more than once an hour (32% of students) with non-users. Students who use it about once an hour show a smaller gap: 1.35 times the odds, and in 2025 they were no sadder than students who use it several times a day. The link is concentrated in the very heaviest group.
-- Removing social media from the full model changes nothing (0.806 either way). Whatever it tells us is already captured by the other answers.
-- The model holds up on new students: 0.820 on 2023 and 0.806 on 2025.
+- Social media barely improves prediction (0.638 to 0.650). Sleep and bullying improve it a lot (to 0.724).
+- The social media link shrinks as other behaviors are added, from 1.60 times the odds to 1.27 times. A small link remains: the full-model range (1.15 to 1.44) stays above 1.0, here and in the robustness checks further down. But the tuned model's penalty pulls every estimate toward 1.0 and makes the ranges narrower, so a range above 1.0 does not make the link more certain. We describe it as small, not proven.
+- The odds compare students on social media more than once an hour (32% of students) with non-users. Students who use it about once an hour show a smaller gap: 1.24 times the odds, and in 2025 they were no sadder than students who use it several times a day. The link is concentrated in the very heaviest group.
+- Removing social media from the full model changes nothing (0.811 either way). Whatever it tells us is already captured by the other answers.
+- The model holds up on new students: 0.827 on 2023 and 0.811 on 2025.
 
 **Girls and boys**
 
@@ -202,13 +202,13 @@ Scores are AUROC: 0.5 is a coin flip, 1.0 is perfect. The 2023 score uses cross-
 | Felt sad or hopeless (2025)                 | 45.8%      | 24.0%      |
 | Sad, daily-or-less users (2023)             | 46.4%      | 24.9%      |
 | Sad, more-than-hourly users (2023)          | 61.0%      | 34.7%      |
-| Odds for more-than-hourly users, background only | 1.77 times (1.26 to 2.42) | 1.70 times (1.28 to 2.33) |
-| Odds for more-than-hourly users, full model      | 1.23 times (0.91 to 1.64) | 1.40 times (1.19 to 1.71) |
-| Full model score on 2025                    | 0.787      | 0.776      |
+| Odds for more-than-hourly users, background only | 1.51 times (1.25 to 1.78) | 1.49 times (1.24 to 1.80) |
+| Odds for more-than-hourly users, full model      | 1.17 times (1.00 to 1.34) | 1.27 times (1.15 to 1.44) |
+| Full model score on 2025                    | 0.795      | 0.785      |
 
 Girls report sadness about twice as often as boys, but the social media link is about the same size for both. The two ranges overlap almost completely, and a direct comparison of girls against boys finds no reliable difference. It is not concentrated in one sex.
 
-**By grade:** the link looks largest in 10th grade (2.31 times the odds with background only, range 1.82 to 3.28) and sits near 1.5 to 1.6 in the other grades. But the grade ranges are wide and overlap, and direct comparisons of 10th grade against each other grade are not reliably different. We treat it as a lead, not a finding.
+**By grade:** the link looks largest in 10th grade (1.59 times the odds with background only, range 1.42 to 1.84) and sits between 1.25 and 1.39 in the other grades. The grade ranges overlap; 10th grade is reliably different from 12th grade but not from 9th or 11th. We treat it as a lead, not a finding.
 
 ## Student profiles (MCA, clustering and UMAP)
 
@@ -231,7 +231,7 @@ Part 1 of the methods has now been run on the 2023 students. Mental health answe
 
 - The profiles never saw the mental health answers, yet sadness ranges from 27% in profile 1 to 73% in profile 5.
 - The profiles hold up on new students. The 2025 students were placed into the 2023 profiles, and the same pattern appears: low sadness in profiles 1 and 2, high in 3 to 5.
-- The themes lose almost no information. A model given only 20 themes scores 0.801 on 2025, against 0.806 for a model given all the original answers. Knowing only a student's profile scores 0.656.
+- The themes lose almost no information. A model given only 20 themes scores 0.801 on 2025, against 0.806 for the same untuned model given all the original answers. Knowing only a student's profile scores 0.656.
 - Heavy social media use is more common in the higher-risk profiles: 31% of profile 1 use it hourly or more, against 43% to 54% in the others.
 - A lead to follow up: inside the low-risk profile, hourly-plus users are sadder than students who use it daily or less (31% against 23% in 2023, 27% against 21% in 2025). Inside the other profiles the gap is small. This has no margins of error yet.
 - **A second clustering method agrees.** Hierarchical clustering (Ward's method, the other Week 10 technique) was run on the same 10 themes and cut at five groups.
@@ -403,21 +403,21 @@ We repeated the staged social media analysis two ways: with a second mental heal
 | What the model knows | Sad or hopeless     | Sad or hopeless,    | Poor mental health  | Poor mental health, |
 |                      | (main analysis)     | weighted            | in the past 30 days | weighted            |
 +:=====================+:====================+:====================+:====================+:====================+
-| Background + social  | 1.74 (1.37 to 2.24) | 1.63 (1.03 to 2.70) | 1.89 (1.45 to 2.51) | 2.51 (1.63 to 3.57) |
+| Background + social  | 1.60 (1.35 to 1.95) | 1.59 (1.04 to 2.47) | 1.87 (1.43 to 2.49) | 2.40 (1.59 to 3.47) |
 | media                |                     |                     |                     |                     |
 +----------------------+---------------------+---------------------+---------------------+---------------------+
-| Add sleep and        | 1.68 (1.39 to 2.10) | 1.63 (1.17 to 2.48) | 1.84 (1.23 to 2.64) | 2.58 (1.34 to 4.26) |
+| Add sleep and        | 1.62 (1.39 to 1.95) | 1.59 (1.21 to 2.28) | 1.70 (1.18 to 2.41) | 2.06 (1.26 to 3.29) |
 | bullying             |                     |                     |                     |                     |
 +----------------------+---------------------+---------------------+---------------------+---------------------+
-| Add everything else  | 1.33 (1.14 to 1.65) | 1.29 (0.98 to 1.78) | 1.21 (0.97 to 1.45) | 1.31 (0.94 to 1.74) |
+| Add everything else  | 1.27 (1.15 to 1.46) | 1.16 (1.06 to 1.31) | 1.19 (1.04 to 1.32) | 1.18 (1.05 to 1.29) |
 +----------------------+---------------------+---------------------+---------------------+---------------------+
 
 **How to read this**
 
 - **The main story holds in all four versions.** Heavy social media use is clearly linked to worse mental health on its own and after sleep and bullying are added. Once every other behavior is included, the link shrinks to about 1.2 to 1.3 times the odds.
-- **The last step is borderline.** In the main analysis the full-model range stays above 1.0. In the other three it dips just below 1.0, so we cannot rule out that the remaining link is chance. The honest summary is: a small link may remain, but the data cannot confirm it.
-- **Prediction works for both outcomes.** The full model scores 0.806 on 2025 for sadness and 0.765 for poor mental health. Social media adds about 0.01 in both.
-- **Weights barely change the scores** (0.806 unweighted, 0.804 weighted for sadness), but they widen the ranges, because a weighted sample carries less information.
+- **The last step is small.** In all four versions the full-model range stays just above 1.0. With the basic, less penalized model the three re-checks dipped just below 1.0, and the tuned model's stronger penalty pulls estimates toward 1.0 and narrows the ranges. The honest summary is: a small link remains, about 1.2 times the odds, but it is too small and too sensitive to modeling choices to call proven.
+- **Prediction works for both outcomes.** The full model scores 0.811 on 2025 for sadness and 0.771 for poor mental health. Social media adds about 0.01 in both.
+- **Weights barely change the scores** (0.811 unweighted, 0.817 weighted for sadness), but they widen the ranges, because a weighted sample carries less information.
 - Weighted, 40% of 2023 students and 33% of 2025 students felt sad or hopeless. Poor mental health in the past 30 days was 28% and 23%.
 
 ## Protective factors
@@ -465,8 +465,8 @@ Before presenting, we tested whether the results can be trusted.
 
 Emotional abuse and sex are chosen every time by both methods. The other five are chosen consistently by one method and less so by the other. Sleep and school closeness are missed by the short LASSO because it penalizes questions with many answer options; they rank 2nd and 4th in the longer LASSO list. Social media almost never makes either list.
 
-**What still needs doing**
+**Earlier open items, now done**
 
-- The social media figures in the staged table come from the first basic model. The tuned models and feature selection are now done (see the two sections above), but the staged social media analysis has not been repeated on the tuned model.
-- Margins of error come from re-running the model 300 times on reshuffled 2023 data (a bootstrap that keeps each sampling area together). They should be recomputed for the final tuned model.
-- An earlier run showed 2023 scoring lower than 2025 (0.751 vs 0.803). That was a flaw in how the 2023 data was split, explained in the cross-validation note above. It is fixed, and the corrected 2023 score is 0.820.
+- The staged social media analysis was rerun on the tuned logistic regression (penalty picked by grouped cross-validation on 2023, classes balanced). The tables above show the tuned results.
+- The margins of error (300 resamples that keep each sampling area together) were recomputed for the tuned model, for the main analysis, the subgroups and both robustness checks.
+- An earlier run showed 2023 scoring lower than 2025 (0.751 vs 0.803). That was a flaw in how the 2023 data was split, explained in the cross-validation note above. It is fixed.

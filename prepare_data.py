@@ -40,6 +40,17 @@ sm = {1: "Does not use", 2: "A few times a month", 3: "About once a week", 4: "A
 pts = pd.DataFrame({"x": um.umap1.round(3), "y": um.umap2.round(3), "year": d.year, "kmeans": km.profile, "ward": wd.ward_group,
                     "risk_group": ro.risk_group, "sad": y, "social": d.Q80.astype(int).map(sm), "social_code": d.Q80.astype(int),
                     "sex": d.Q2.map({1: "Girl", 2: "Boy"}), "grade": d.Q3.map({1: "9th", 2: "10th", 3: "11th", 4: "12th"}), "weight": d.WEIGHT.round(4)})
+# clustering lesson (2023 only): first-try HDBSCAN islands (drawn on the map above) and the final risk-only map (cloud)
+isl = pd.read_csv(R / "umap_island_labels_2023.csv").island.values; cloud = np.load(R / "_risk_umap2d.npy")
+assert len(isl) == len(cloud) == tr.sum()
+pts["island"] = pd.array([pd.NA] * len(d), dtype="Int64"); pts.loc[tr, "island"] = isl
+pts["rx"] = np.nan; pts["ry"] = np.nan; pts.loc[tr, "rx"] = cloud[:, 0].round(3); pts.loc[tr, "ry"] = cloud[:, 1].round(3)
+# protective factors, same definitions as protective.py (blank = skipped)
+sleep = {1: "4 or less", 2: "5", 3: "6", 4: "7", 5: "8", 6: "9", 7: "10 or more"}
+pts["sleep"] = d.Q85.map(sleep)
+for col, q, has in [("sleep8", "Q85", d.Q85 >= 5), ("close_school", "Q103", d.Q103 <= 2), ("active5", "Q76", d.Q76 >= 6),
+                    ("sports", "Q78", d.Q78 >= 2), ("parents_know", "Q104", d.Q104 >= 4)]:
+    pts[col] = has.astype("Int64").where(d[q].notna())
 pts.to_csv(OUT / "students.csv", index=False)
 
 # ---------- question explorer: weighted share and sad rate for every answer, by year
@@ -93,6 +104,7 @@ TABLES = {
     "profiles_kmeans.csv": ("profile_summary.csv", "Five k-means profiles: share of students and sad rate in 2023 and 2025, plus social media use inside each."),
     "profiles_hierarchical_vs_kmeans.csv": ("hierarchical_check.csv", "Ward hierarchical clustering versus k-means: share and sad rate per group, both years."),
     "risk_only_groups.csv": ("risk_only_2025.csv", "Groups built from risk questions only: share and sad rate in 2023 and 2025."),
+    "umap_islands.csv": ("umap_islands.csv", "First-try clustering (HDBSCAN on 8-D UMAP of all questions, 2023): each island's size, sad rate, and the share who had sex, did not date, did not drive, or skipped the last survey block."),
     "protective_factors.csv": ("protective_factors.csv", "Social media odds ratio with and without each protective factor (sleep, school closeness, activity, sports, parental monitoring)."),
     "calibration_2025.csv": ("calibration_2025.csv", "Predicted versus actual sad rate in each tenth of 2025 students by risk."),
     "single_question_scores.csv": ("single_question_scores.csv", "2025 AUROC of each question used alone."),

@@ -9,7 +9,26 @@ st.write("Imagine a school uses the model to decide which students a counselor c
          "Move the cutoff and see who gets caught. Girls report sadness about twice as often as boys, and that changes what one cutoff does.")
 
 r = test_risk()
-mode = st.radio("Cutoff rule", ["One cutoff for everyone", "Separate cutoffs for girls and boys"], horizontal=True)
+CUT_G, CUT_B = 0.606, 0.349          # set on 2023 out-of-fold scores so each sex matches the overall 2023 catch rate (72%); see cutoffs.py
+ss = st.session_state
+ss.setdefault("cut_g", 0.50); ss.setdefault("cut_b", 0.50)
+
+
+def preset(g, b):
+    ss.cut_g, ss.cut_b = g, b
+
+
+st.markdown("**Start from a rule, then drag the sliders:**")
+p = st.columns(3)
+p[0].button("One cutoff at 50%", on_click=preset, args=(0.50, 0.50), width="stretch")
+p[1].button("Our cutoffs, set on 2023 (girls 61%, boys 35%)", on_click=preset, args=(CUT_G, CUT_B), width="stretch", type="primary")
+p[2].button("Lower line for everyone (35%)", on_click=preset, args=(0.35, 0.35), width="stretch")
+a, b = st.columns(2)
+a.slider("Cutoff for girls", 0.05, 0.95, key="cut_g", step=0.001, format="%.3f")
+b.slider("Cutoff for boys", 0.05, 0.95, key="cut_b", step=0.001, format="%.3f")
+cuts = {"Girl": ss.cut_g, "Boy": ss.cut_b}
+if abs(ss.cut_g - CUT_G) < 1e-9 and abs(ss.cut_b - CUT_B) < 1e-9:
+    st.caption("These cutoffs were chosen on 2023 students only, then locked in. Nothing was tuned on 2025.")
 
 
 def stats(sub, cut):
@@ -18,20 +37,23 @@ def stats(sub, cut):
             "flagged": flag.mean(), "precision": (flag & sad).sum() / max(flag.sum(), 1), "n": len(sub)}
 
 
-if mode == "One cutoff for everyone":
-    cut = st.slider("Risk cutoff", 0.05, 0.95, 0.50, 0.01)
-    cuts = {"Girl": cut, "Boy": cut}
-else:
-    a, b = st.columns(2)
-    cuts = {"Girl": a.slider("Cutoff for girls", 0.05, 0.95, 0.60, 0.01), "Boy": b.slider("Cutoff for boys", 0.05, 0.95, 0.34, 0.01)}
-    st.caption("Starting values give both groups about the same catch rate, close to the separate-cutoff result in our report (68% vs 70%).")
-
 res = {sex: stats(r[r.sex == sex], cuts[sex]) for sex in ["Girl", "Boy"]}
+st.markdown("##### Sad students caught")
 c = st.columns(4)
 c[0].metric("Sad girls caught", f"{res['Girl']['caught']:.0%}")
 c[1].metric("Sad boys caught", f"{res['Boy']['caught']:.0%}", f"{(res['Boy']['caught'] - res['Girl']['caught']) * 100:+.0f} points vs girls", delta_color="off", delta_arrow="off")
 c[2].metric("False alarms, girls", f"{res['Girl']['false_alarm']:.0%}", "of girls who were not sad", delta_color="off", delta_arrow="off")
 c[3].metric("False alarms, boys", f"{res['Boy']['false_alarm']:.0%}", "of boys who were not sad", delta_color="off", delta_arrow="off")
+st.markdown("##### How trustworthy is a flag?")
+c = st.columns(4)
+c[0].metric("Flags that are right, girls", f"{res['Girl']['precision']:.0%}", "of flagged girls are sad", delta_color="off", delta_arrow="off")
+c[1].metric("Flags that are right, boys", f"{res['Boy']['precision']:.0%}", "of flagged boys are sad", delta_color="off", delta_arrow="off")
+c[2].metric("Girls flagged", f"{res['Girl']['flagged']:.0%}", "of all girls", delta_color="off", delta_arrow="off")
+c[3].metric("Boys flagged", f"{res['Boy']['flagged']:.0%}", "of all boys", delta_color="off", delta_arrow="off")
+gap_c = abs(res["Girl"]["caught"] - res["Boy"]["caught"]); gap_p = abs(res["Girl"]["precision"] - res["Boy"]["precision"])
+st.info(f"Catch-rate gap: **{gap_c * 100:.0f} points**. Trust gap (flags that are right): **{gap_p * 100:.0f} points**. "
+        "Because girls report sadness about twice as often, closing one gap opens the other. "
+        "**Fairness isn't something the model decides; it's a choice about where you draw the line.**")
 
 fig = go.Figure()
 for metric, label in [("caught", "Sad students caught"), ("false_alarm", "Not-sad students flagged (false alarms)")]:

@@ -6,8 +6,9 @@ A Streamlit dashboard for the YRBS project: train on 2023, test on 2025, outcome
 |---|---|
 | Home | Headline numbers and the short version |
 | 📱 Social media story | Raw sad rates by use, then the social media odds shrinking as sleep, bullying and everything else are added |
-| ⚖️ Fairness slider | Move the risk cutoff (one cutoff or separate ones) and see how many sad girls vs boys are caught |
-| 🗺️ Student map | UMAP map of ~25,000 students colored by k-means, hierarchical or risk-only groups, sadness or social media use |
+| 🌱 What helps | Sad rates with and without sleep, school closeness, activity, sports and parental monitoring; a sleep × social media grid |
+| ⚖️ Fairness slider | Presets (one 50% cutoff, or the 61% / 35% cutoffs set on 2023) plus sliders; catch rates, false alarms and how many flags are right |
+| 🗺️ Student map | The clustering lesson (first-try islands vs the final risk-only cloud), then the map of ~25,000 students colored by any grouping |
 | 🎛️ What drives risk? | Pick answers for a made-up student; see predicted risk and each answer's push (exact SHAP for a small linear model) |
 | 🏆 Model scoreboard | Five models on 2023 vs 2025, boosting vs logistic regression, risk tenths, SHAP top questions, RFE curve |
 | 💬 Ask the data | Claude answers questions using only the project's result tables and write-up (needs an API key) |
