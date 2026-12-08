@@ -16,7 +16,7 @@ def secret(key, default=None):
 
 api_key = secret("ANTHROPIC_API_KEY")
 model = secret("CLAUDE_MODEL", None)
-max_q = int(secret("MAX_QUESTIONS_PER_VISITOR", 15))
+max_q = int(secret("MAX_QUESTIONS_PER_VISITOR", 10))
 password = secret("APP_PASSWORD")
 
 if not api_key:

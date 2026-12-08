@@ -2,6 +2,8 @@
 
 A Streamlit dashboard for the YRBS project: train on 2023, test on 2025, outcome = felt sad or hopeless.
 
+**Live app:** https://reidpom-yrbs-teen-mental-health-dashboard-home-hlfhje.streamlit.app/
+
 | Page | What it shows |
 |---|---|
 | Home | Headline numbers and the short version |
@@ -26,7 +28,7 @@ The `data/` folder is already built. To rebuild it after rerunning the analysis:
 
 1. Get an API key at console.anthropic.com (set a monthly spend limit there).
 2. Copy `.streamlit/secrets.toml.example` to `.streamlit/secrets.toml` and paste the key. **Never commit this file** (it's in `.gitignore`).
-3. Optional settings in the same file: `APP_PASSWORD` (only people with the password can use the chat), `MAX_QUESTIONS_PER_VISITOR` (default 15), `CLAUDE_MODEL` (default `claude-opus-5-5`; `claude-sonnet-5-5` or `claude-haiku-5-5` cost less).
+3. Optional settings in the same file: `APP_PASSWORD` (only people with the password can use the chat), `MAX_QUESTIONS_PER_VISITOR` (default 10), `CLAUDE_MODEL` (default `claude-opus-5-5`; `claude-sonnet-5-5` or `claude-haiku-5-5` cost less).
 
 How it works: Claude gets the project write-up (cached, so repeat questions cost less) and five read-only tools: list and read the result tables, search survey questions, break a question down by answer, and compute weighted sad rates by group. It cannot see individual students. It runs at low effort, with an 8,000-token answer limit and at most six lookups per question; the sidebar shows an estimated cost per visit. Refused requests fall back to another model automatically (`fallbacks: "default"`).
 
